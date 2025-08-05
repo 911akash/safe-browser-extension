@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Blocked - Safe Browser</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .shield-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+        
+        .browser-icon {
+            background-color: #FF9800;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .message {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .blocked-query {
+            background-color: #fee;
+            color: #c33;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .blocked-browser {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .back-button {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .back-button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .home-button {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .home-button:hover {
+            background-color: #1976D2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .info-section h2 {
+            color: #555;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .safe-sites {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .safe-sites li {
+            margin: 10px 0;
+        }
+        
+        .safe-sites a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .safe-sites a:hover {
+            text-decoration: underline;
+        }
+        
+        .browser-message {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .browser-message h3 {
+            margin: 0 0 10px 0;
+            color: #1976D2;
+        }
+        
+        .browser-message p {
+            margin: 0;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="shield-icon" id="iconContainer">🛡️</div>
+        <h1 id="mainTitle">Oops! This Content is Not for Kids</h1>
+        
+        <div class="message" id="mainMessage">
+            The search you tried to make contains content that's not appropriate for your age. 
+            This is to keep you safe online!
+        </div>
+        
+        <div id="blockedInfo">
+            <!-- Blocked query or browser info will be shown here -->
+        </div>
+        
+        <div class="button-group">
+            <button class="back-button" onclick="goBack()">Go Back</button>
+            <button class="home-button" onclick="goHome()">Go to Safe Search</button>
+        </div>
+        
+        <div id="additionalInfo">
+            <!-- Additional info will be shown here based on block type -->
+        </div>
+        
+        <div class="info-section">
+            <h2>Try These Safe Sites Instead:</h2>
+            <ul class="safe-sites">
+                <li><a href="https://www.kiddle.co" target="_blank">Kiddle - Safe Visual Search</a></li>
+                <li><a href="https://www.kidrex.org" target="_blank">KidRex - Safe Search for Kids</a></li>
+                <li><a href="https://kids.nationalgeographic.com" target="_blank">National Geographic Kids</a></li>
+                <li><a href="https://www.ducksters.com" target="_blank">Ducksters - Educational Site</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // Get and display the blocked info
+        browser.storage.local.get(['blockedType', 'blockedQuery', 'blockedBrowser']).then(result => {
+            const blockedInfoDiv = document.getElementById('blockedInfo');
+            const additionalInfoDiv = document.getElementById('additionalInfo');
+            const iconContainer = document.getElementById('iconContainer');
+            const mainTitle = document.getElementById('mainTitle');
+            const mainMessage = document.getElementById('mainMessage');
+            
+            if (result.blockedType === 'browser') {
+                // Browser download was blocked
+                iconContainer.className = 'shield-icon browser-icon';
+                iconContainer.textContent = '🚫';
+                mainTitle.textContent = 'Browser Download Blocked';
+                mainMessage.textContent = 'You tried to download a different browser. Firefox is the safest browser for you!';
+                
+                blockedInfoDiv.innerHTML = `<div class="blocked-browser">Blocked: ${result.blockedBrowser || 'Browser'} Download</div>`;
+                
+                additionalInfoDiv.innerHTML = `
+                    <div class="browser-message">
+                        <h3>Why was this blocked?</h3>
+                        <p>
+                            • Firefox is configured with safety features to protect you<br>
+                            • Other browsers might not have the same protections<br>
+                            • Downloading software requires parent permission<br>
+                            • Stay safe by using the browser your parents set up for you!
+                        </p>
+                    </div>
+                `;
+            } else if (result.blockedQuery) {
+                // Search was blocked
+                blockedInfoDiv.innerHTML = `<div class="blocked-query">Blocked search: "${result.blockedQuery}"</div>`;
+            }
+        });
+        
+        function goBack() {
+            window.history.back();
+        }
+        
+        function goHome() {
+            window.location.href = 'https://www.kiddle.co';
+        }
+    </script>
+</body>
+</html>
